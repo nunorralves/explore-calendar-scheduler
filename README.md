@@ -1,70 +1,96 @@
-# Getting Started with Create React App
+# Explore Calendar Scheduler
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+> 🧪 **Exploratory project** — a work-in-progress sandbox for testing and comparing calendar, timeline, and scheduler UI libraries. Not production-ready, not an integration.
 
-## Available Scripts
+A React playground for experimenting with multiple calendar UI libraries using mock data modeled after Jira-like issues and tasks.
 
-In the project directory, you can run:
+Built with [Create React App](https://github.com/facebook/create-react-app) (`react-scripts@4`).
 
-### `yarn start`
+## Purpose
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+This project serves as a **proof-of-concept / playground** to evaluate different React-based calendar and scheduling libraries. It uses hardcoded mock data (modeled after Jira issues) to test features like:
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- Drag-and-drop event scheduling
+- Timeline/resource views
+- Custom date headers and intervals
+- Event resizing and repositioning
+- Multi-resource scheduling
 
-### `yarn test`
+## Libraries in Use
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+| Library | Component | Features Tested |
+|---|---|---|
+| [`react-big-calendar`](https://github.com/jquense/react-big-calendar) | `AppBigCalendar.js` | Day/week/month views, drag-and-drop, custom month view |
+| [`react-calendar-timeline`](https://github.com/namespace-ee/react-calendar-timeline) | `AppCalendarTimeline.js`, `App4.js` | Resource groups, timeline headers, item move/resize, custom item rendering |
+| [`react-big-scheduler`](https://github.com/StephenChou1017/react-big-scheduler) | `App3.js` | Multi-resource scheduling, recurring events, resource hierarchy |
 
-### `yarn build`
+## Getting Started
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+### Prerequisites
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+- **Node.js** v25.x (or v18+)
+- **Yarn** v1.x
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### Install
 
-### `yarn eject`
+```bash
+yarn install
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+This runs the `postinstall` script which patches a compatibility issue with `postcss` (see [Compatibility Notes](#compatibility-notes) below).
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+### Run
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+```bash
+yarn start
+```
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+Opens the app at [http://localhost:3000](http://localhost:3000).
 
-## Learn More
+### Other Scripts
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+| Command | Description |
+|---|---|
+| `yarn test` | Launches the test runner in watch mode |
+| `yarn build` | Builds for production into the `build/` folder |
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## Switching Views
 
-### Code Splitting
+Edit `src/index.js` to toggle between calendar implementations:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+```js
+// import App from "./AppBigCalendar";       // react-big-calendar (day/week/month)
+import App from "./AppCalendarTimeline";    // react-calendar-timeline (resource timeline)
+// import App from "./App3";                 // react-big-scheduler (multi-resource)
+// import App from "./App4";                 // react-calendar-timeline (alternative)
+```
 
-### Analyzing the Bundle Size
+## Project Structure
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+```
+src/
+├── index.js                 # Entry point — swap App imports here
+├── AppBigCalendar.js        # react-big-calendar + drag-and-drop
+├── AppCalendarTimeline.js   # react-calendar-timeline (primary view)
+├── App3.js                  # react-big-scheduler
+├── App4.js                  # react-calendar-timeline (alt. version)
+├── MyMonth.js               # Custom month view for react-big-calendar
+├── App.css / App2.css       # Stylesheets
+└── index.css                # Global styles
+```
 
-### Making a Progressive Web App
+## Compatibility Notes
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+This project was originally created with `react-scripts@4` (CRA v4), which predates Node.js v17+. Running it on modern Node.js versions requires two workarounds:
 
-### Advanced Configuration
+### 1. OpenSSL legacy provider
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+Node.js 17+ uses OpenSSL 3, which removed legacy algorithms used by webpack 4. The `start` script sets `NODE_OPTIONS=--openssl-legacy-provider` to re-enable them.
 
-### Deployment
+### 2. PostCSS exports
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+The nested `postcss@8.2.6` (inside `postcss-safe-parser`) uses an `exports` field in `package.json` that is incompatible with Node.js v25's stricter module resolution. The `scripts/postinstall.js` script patches this on every install/start by adding explicit exports for the required subpaths (`./lib/tokenize`, `./lib/comment`, `./lib/parser`).
 
-### `yarn build` fails to minify
+## License
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+MIT
